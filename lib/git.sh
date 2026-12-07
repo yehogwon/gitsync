@@ -59,6 +59,37 @@ update_gitsync() {
     [[ "$before" == "$after" ]] || ok "gitsync updated  $UI_DIM${before:-none} → $after$UI_RESET"
 }
 
+# "path hash" for each submodule's checked-out commit, leaving out modules/gitsync (update_gitsync's own line)
+submodule_heads() {
+    git -C "$GITSYNC_DIR" submodule status --recursive 2>/dev/null \
+        | awk '{sub(/^[ +U-]/, ""); if ($2 != "modules/gitsync") print $2, substr($1, 1, 7)}'
+}
+
+# Check out every submodule at its recorded commit (modules/gitsync has update = none, so it is skipped),
+# then one line for the submodules and one per submodule that moved. Nothing when the repo has none.
+update_submodules() {
+    local before path hash old total=0 moved=0 out lines=()
+
+    before="$(submodule_heads)"
+    if ! out="$(GIT_TERMINAL_PROMPT=0 git -C "$GITSYNC_DIR" submodule update --init --recursive --quiet 2>&1 < /dev/null)"; then
+        err "could not update submodules"
+        err_output "$out"
+        return 1
+    fi
+    while read -r path hash; do
+        total=$((total + 1))
+        old="$(awk -v p="$path" '$1 == p {print $2}' <<< "$before")"
+        [[ "$old" != "$hash" ]] || continue
+        moved=$((moved + 1))
+        lines+=("$path ${old:-new} → $hash")
+    done < <(submodule_heads)
+    (( total )) || return 0
+    ok "submodules: $total checked out, $moved moved"
+    for path in ${lines[@]+"${lines[@]}"}; do
+        note "$path"
+    done
+}
+
 # What a pull in $1 from commit $2 to HEAD brought in, as one line: commits pulled with old → new hash,
 # or up to date. Then the changelog. With $3, the branch or commit checked out instead: one line naming it,
 # then how many commits it moved back, then the changelog of those it moved forward.

@@ -206,8 +206,8 @@ pull_usage() {
 
 # pull [<commit>]: fetch every branch, then pull the checked-out branch or check out <commit> (a branch name
 # or a hash), then move modules/gitsync to the latest gitsync main and run the freshly pulled bin/pull as
-# `pull --pulled-from <commit before the pull> [<commit>]`. That second run prints what the pull brought in and
-# returns, and the repo's bin/pull goes on with its own steps. Keep accepting --pulled-from without <commit>:
+# `pull --pulled-from <commit before the pull> [<commit>]`. That second run prints what the pull brought in,
+# updates the other submodules and returns, and the repo's bin/pull goes on with its own steps. Keep accepting --pulled-from without <commit>:
 # older checkouts run the new bin/pull that way.
 gitsync_pull() {
     local before
@@ -215,6 +215,7 @@ gitsync_pull() {
     case "$#:${1:-}" in
         [23]:--pulled-from)
             pull_summary "$GITSYNC_DIR" "$2" "${3:-}"
+            update_submodules || exit 1
             return 0
             ;;
         1:-h|1:--help) pull_usage; exit 0 ;;
