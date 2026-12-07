@@ -1,0 +1,44 @@
+# Completion for gitsync commands: `gitsync_complete dot` completes `dot <command>` from `dot --commands`
+# and the word after it from `dot --complete <command>` (branches and commits after pull, a group's commands).
+
+if [ -n "${ZSH_VERSION-}" ]; then
+    _gitsync() {
+        local cmd=${words[1]} line kind
+        local -a cmds lines kinds items
+        if (( CURRENT == 2 )); then
+            cmds=( ${(f)"$(command $cmd --commands 2>/dev/null)"} )
+            _describe "$cmd command" cmds
+        elif (( CURRENT == 3 )); then
+            lines=( ${(f)"$(command $cmd --complete ${words[2]} 2>/dev/null)"} )
+            (( ${#lines} )) || { _files; return; }
+            for line in "${lines[@]}"; do
+                kind=${line%%$'\t'*}
+                (( ${kinds[(Ie)$kind]} )) || kinds+=( "$kind" )
+            done
+            for kind in "${kinds[@]}"; do
+                items=()
+                for line in "${lines[@]}"; do
+                    [[ ${line%%$'\t'*} == "$kind" ]] || continue
+                    line=${line#*$'\t'}
+                    items+=( "${${line%%$'\t'*}//:/\\:}:${line#*$'\t'}" )
+                done
+                _describe -V "$kind" items
+            done
+        else
+            _files
+        fi
+    }
+    gitsync_complete() { (( $+functions[compdef] )) && compdef _gitsync "$1"; }
+elif [ -n "${BASH_VERSION-}" ]; then
+    _gitsync() {
+        local cmd=${COMP_WORDS[0]} words
+        if [ "$COMP_CWORD" -eq 1 ]; then
+            COMPREPLY=( $(compgen -W "$(command "$cmd" --commands 2>/dev/null)" -- "${COMP_WORDS[1]}") )
+        elif [ "$COMP_CWORD" -eq 2 ] && words="$(command "$cmd" --complete "${COMP_WORDS[1]}" 2>/dev/null | cut -f2)" && [ -n "$words" ]; then
+            COMPREPLY=( $(compgen -W "$words" -- "${COMP_WORDS[2]}") )
+        else
+            COMPREPLY=( $(compgen -f -- "${COMP_WORDS[COMP_CWORD]}") )
+        fi
+    }
+    gitsync_complete() { complete -o filenames -F _gitsync "$1"; }
+fi
