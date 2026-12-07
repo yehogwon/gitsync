@@ -1,5 +1,5 @@
-# Completion for gitsync commands: `gitsync_complete dot` completes `dot <command>` from `dot --commands`
-# and the word after it from `dot --complete <command>` (branches and commits after pull, a group's commands).
+# Completion for gitsync commands: `gitsync_complete NAME` completes `NAME <command>` from `NAME --commands`
+# and the word after it from `NAME --complete <command>` (branches and commits after pull, a group's commands).
 
 if [ -n "${ZSH_VERSION-}" ]; then
     _gitsync() {

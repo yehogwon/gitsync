@@ -1,4 +1,4 @@
-# gitsync: the git side of a dotfiles-style repo (`<command> pull|push|version`) and its ● output.
+# gitsync: a git repo's own command (`<command> pull|push|version` and bin/ subcommands) and its ● output.
 # Source with GITSYNC_DIR set to the repo root; settings come from its .gitsync file (see README.md).
 
 GITSYNC_HOME="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"

@@ -36,7 +36,7 @@ gitsync_dispatch() {
     exec "$bin_dir/$cmd" "$@"
 }
 
-# The repo's own command, such as `dot`: bin/<command>, plus --complete for the shell completions.
+# The repo's own command: bin/<command>, plus --complete for the shell completions.
 gitsync_main() {
     if [[ "${1:-}" == --complete ]]; then
         complete_words "${2:-}"

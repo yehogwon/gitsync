@@ -1,12 +1,10 @@
 # gitsync
 
-The git side of a dotfiles-style repo, shared as a submodule. Used by [dotfiles](https://github.com/yehogwon/dotfiles) (`dot`) and dotfiles.agents (`agents`).
+A bash library, added to a git repo as a submodule, that gives the repo its own command:
 
-It provides:
-
-- **`pull`, `push`, `version`**: the three git commands every such repo has.
-- **A dispatcher**: `<command> <subcommand>` runs `bin/<subcommand>`, with shell completion.
-- **● output**: the header-and-marks style these commands print, for the repo's other scripts to reuse.
+- **`pull`, `push`, `version`**: git subcommands for keeping the checkout in sync with its remote.
+- **A dispatcher**: `<command> <subcommand>` runs `bin/<subcommand>`, with bash and zsh completion.
+- **● output**: the status-line style these subcommands print, for the repo's own scripts to reuse.
 
 ## Commands
 
@@ -43,12 +41,6 @@ The path must be `modules/gitsync`. The repo follows gitsync's `main` rather tha
 | `accent` | no | ANSI color of headers and commit areas | `38;5;74` |
 | `spinner` | no | Space-separated frames shown while `version` fetches | `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏` |
 | `groups` | no | Subcommands whose own subcommands complete from `bin/<group> --commands` | none |
-
-```sh
-command=dot
-title=dotfiles
-```
-
 ### 3. Add the loader, `bin/lib/gitsync.sh`
 
 It checks out the submodule on a checkout that predates it, then sources gitsync:
@@ -86,13 +78,13 @@ gitsync_version "$@"
 
 ### 5. Put the command on `PATH`
 
-A script such as `shell/bin/dot` sources the loader and calls `gitsync_main "$@"`, which runs `bin/<subcommand>`:
+A script named after `command`, anywhere on `PATH`, sources the loader and calls `gitsync_main "$@"`, which runs `bin/<subcommand>`:
 
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(cd -P -- "$(dirname -- "$0")/../.." && pwd)/bin/lib/gitsync.sh"
+source /path/to/repo/bin/lib/gitsync.sh
 gitsync_main "$@"
 ```
 
@@ -101,7 +93,7 @@ gitsync_main "$@"
 From the shell's rc file (bash or zsh):
 
 ```sh
-. "$REPO/modules/gitsync/shell/completions" && gitsync_complete dot
+. /path/to/repo/modules/gitsync/shell/completions && gitsync_complete <command>
 ```
 
 It completes subcommands, branches and recent `main` commits after `pull`, and a group's own subcommands after a `groups` entry.
